@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "4000:4000"
+    environment:
+      - PORT=4000
+      - SECURE_MODE=false # Set to true to globally enforce "High" difficulty security and helmet headers
+    volumes:
+      - backend-data:/app/public_files
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:80" # Mapping to Vite's dev port for familiarity, even though it's served by nginx internally
+    depends_on:
+      - backend
+
+volumes:
+  backend-data:
