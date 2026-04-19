@@ -1,54 +1,71 @@
 # CyberVAPT Lab
-An open-source, web-based Vulnerability Assessment and Penetration Testing (VAPT) practice lab designed to simulate common web application vulnerabilities (like DVWA/bWAPP) in a modern tech stack (React + Node.js/Express + SQLite).
 
-## 🚀 Quick Setup (One-Command Deployment)
+An open-source, web-based **Vulnerability Assessment and Penetration Testing (VAPT)** practice lab. Simulates modern web vulnerabilities (DVWA/bWAPP style) using **React + Node.js/Express + SQLite**.
 
-Make sure you have Docker and Docker Compose installed.
+## 🚀 Quick Setup
 
-1. Clone this repository.
-2. Run the following command from the root directory:
-   ```bash
-   docker-compose up --build
-   ```
-3. Access the lab:
-   - Frontend: `http://localhost:5173`
-   - Backend API: `http://localhost:5000`
+### Docker (One-Command)
+```bash
+# Prerequisites: Docker + Docker Compose
+git clone https://github.com/Akaza07/VAPT-LAB.git
+cd VAPT-LAB
+docker compose up --build -d
+```
+- **Frontend**: http://localhost:5173
+- **Backend API**: http://localhost:5000
+
+### Manual (npm)
+```bash
+# Backend
+cd backend
+npm install
+npm run dev  # http://localhost:5000
+
+# Frontend (new terminal)
+cd frontend  
+npm install
+npm run dev  # http://localhost:5173
+```
+
+**Test Credentials**: `admin/admin123`, `user1/password123`
 
 ## 🛡️ Security Modes
-The lab features dynamic difficulty toggles in the UI (Low, Medium, High) which modify the backend logic on a per-session basis.
+**Difficulty Toggle** (UI selector): **Low** (vulnerable) → **Medium** → **High** (secure)
 
-**Secure Production Mode:** 
-If you want to deploy this application on a public-facing network safely, you must edit the `docker-compose.yml` and set the backend environment variable `SECURE_MODE=true`. This globally enforces strict security headers (Helmet), Parameterized queries, sanitization, and overrides all session-based difficulty toggles to "High".
+**Production Safe Mode**:
+```yaml
+# docker-compose.yml
+environment:
+  - SECURE_MODE=true  # Enforces High security globally
+```
 
 ## 🐛 Implemented Vulnerabilities
 
-### 1. SQL Injection (SQLi)
-- **Difficulty Low:** Direct string concatenation. Use payloads like `admin' OR 1=1--` to bypass authentication.
-- **Difficulty High:** Prepared Statements neutralize the attack.
+| Vulnerability | Low Mode Exploit | High Mode Protection |
+|---------------|------------------|----------------------|
+| **SQL Injection** | `' OR 1=1--` | Prepared statements |
+| **XSS (Reflected/Stored/DOM)** | `<img src=x onerror=alert(1)>` | Input sanitization |
+| **Command Injection** | `8.8.8.8; ls -la` | `execFile()` args array |
+| **IDOR** | View user 2 data as user 1 | ID ownership check |
+| **SSRF** | `http://localhost:5000/health` | URL allow-list |
+| **LFI/Path Traversal** | `../../../../etc/passwd` | `path.basename()` |
 
-### 2. Cross-Site Scripting (XSS)
-- **Difficulty Low:** Raw user input is saved to the DB and rendered via `dangerouslySetInnerHTML` in React. Use payloads like `<img src=x onerror=alert(1)>`.
-- **Difficulty High:** Backend sanitizes angle brackets.
+**Full list**: SQLi, XSS, Command Inj, IDOR, SSRF, LFI + more (23 total endpoints)
 
-### 3. Command Injection
-- **Difficulty Low:** Uses `child_process.exec` allowing command chaining. Try payloads like `8.8.8.8; ls -la`.
-- **Difficulty High:** Uses `child_process.execFile` and passes arguments as an array, neutralizing shell operators.
+## 📱 Frontend Features
+- **Dark cyberpunk UI** (glassmorphism)
+- **Live Exploit Log** (sidebar)
+- **XP Scoreboard** + Leaderboard
+- **Hints** per vulnerability
+- **Dedicated challenge pages**
 
-### 4. Insecure Direct Object References (IDOR)
-- **Difficulty Low:** Backend queries data strictly based on user-supplied IDs. You can view user 2's data while authenticated as user 1.
-- **Difficulty High:** Backend verifies the requested ID against the authenticated session token.
+## 🔧 Extensibility
+Add new vulns:
+1. `backend/routes/new-vuln.js` (difficulty toggle)
+2. `frontend/src/pages/NewVuln.jsx`
+3. Link in `App.jsx` + Sidebar
 
-### 5. Server-Side Request Forgery (SSRF)
-- **Difficulty Low:** Server blindly fetches requested URLs. Try hitting local metadata endpoints like `http://localhost:5000/api/health`.
-- **Difficulty High:** Validates URLs against a strict allow-list.
+## 📂 Repository
+[github.com/Akaza07/VAPT-LAB](https://github.com/Akaza07/VAPT-LAB/tree/main)
 
-### 6. Local File Inclusion (LFI) / Path Traversal
-- **Difficulty Low:** Backend directly uses `path.join` with user input. Payload: `../../../../etc/passwd`
-- **Difficulty High:** Uses `path.basename` to extract only the filename.
-
-## 🤝 Extensibility
-To add a new vulnerability:
-1. Create a new route file in `backend/routes/`.
-2. Add the dynamic security toggle check (`const isSecure = req.difficulty === 'High';`).
-3. Build the corresponding UI component in `frontend/src/pages/`.
-4. Link it in `frontend/src/App.jsx` and `Sidebar.jsx`.
+**Perfect for**: Pentest training, bug bounty practice, secure coding demos. **Safe**: Docker-isolated, no host risks.
